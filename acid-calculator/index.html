@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Ácidos - HA vs A⁻</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Calculadora de Ácidos</h1>
+        <p class="subtitle">Ecuación de Henderson-Hasselbalch: pH = pKa + log([A⁻]/[HA])</p>
+        
+        <div class="calculator">
+            <h2>Calcular Ácido Libre y Disociado</h2>
+            <p class="instructions">Seleccione un ácido, ingrese su concentración total y el pH para calcular el ácido libre (HA) y el ácido disociado (A⁻).</p>
+            
+            <form id="acidCalculator">
+                <div class="form-group">
+                    <label for="acidType">Seleccionar ácido (pKa fijo):</label>
+                    <select id="acidType" name="acidType" required>
+                        <option value="">-- Seleccionar ácido --</option>
+                        <option value="2.97">Salicílico (BHA) - pKa 2.97</option>
+                        <option value="3.13">Cítrico (AHA) - pKa 3.13</option>
+                        <option value="3.15">Retinoico (AHA) - pKa 3.15</option>
+                        <option value="3.40">Málico (AHA) - pKa 3.40</option>
+                        <option value="3.41">Mandélico (AHA) - pKa 3.41</option>
+                        <option value="3.83">Glicólico (AHA) - pKa 3.83</option>
+                        <option value="3.86">Láctico (AHA) - pKa 3.86</option>
+                        <option value="4.55">Azelaico (Dicarboxílico) - pKa 4.55</option>
+                        <option value="4.7">Acido Ascorbico - pKa 4.7</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="totalConcentration">Concentración total del ácido (M):</label>
+                    <input type="number" id="totalConcentration" name="totalConcentration" step="0.0001" placeholder="Ej: 0.1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phValue">pH de la solución:</label>
+                    <input type="number" id="phValue" name="phValue" step="0.01" min="0" max="14" placeholder="Ej: 4.0" required>
+                </div>
+                
+                <button type="submit">Calcular</button>
+            </form>
+            
+            <div id="acidResult" class="result"></div>
+        </div>
+        
+        <div class="info-section">
+            <h3>Ácidos disponibles y sus valores de pKa</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ácido</th>
+                        <th>Tipo</th>
+                        <th>pKa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Salicílico</td><td>BHA</td><td>2.97</td></tr>
+                    <tr><td>Cítrico</td><td>AHA</td><td>3.13</td></tr>
+                    <tr><td>Retinoico</td><td>AHA</td><td>3.15</td></tr>
+                    <tr><td>Málico</td><td>AHA</td><td>3.40</td></tr>
+                    <tr><td>Mandélico</td><td>AHA</td><td>3.41</td></tr>
+                    <tr><td>Glicólico</td><td>AHA</td><td>3.83</td></tr>
+                    <tr><td>Láctico</td><td>AHA</td><td>3.86</td></tr>
+                    <tr><td>Azelaico</td><td>Dicarboxílico</td><td>4.55</td></tr>
+                    <tr><td>Acido Ascorbico</td><td>Antioxidante</td><td>4.7</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="info-section">
+            <h3>Fórmulas utilizadas</h3>
+            <div class="formula-box">
+                <p><strong>Ecuación de Henderson-Hasselbalch:</strong></p>
+                <p class="formula">pH = pKa + log([A⁻]/[HA])</p>
+                
+                <p><strong>Despejando la proporción:</strong></p>
+                <p class="formula">[A⁻]/[HA] = 10^(pH - pKa)</p>
+                
+                <p><strong>Cálculo de concentraciones:</strong></p>
+                <p class="formula">[HA] = Concentración total / (1 + 10^(pH - pKa))</p>
+                <p class="formula">[A⁻] = Concentración total - [HA]</p>
+                
+                <p><strong>Porcentaje de disociación:</strong></p>
+                <p class="formula">% disociado = ([A⁻] / Concentración total) × 100</p>
+                <p class="formula">% libre = ([HA] / Concentración total) × 100</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

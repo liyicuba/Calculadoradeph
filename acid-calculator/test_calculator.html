@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Calculadora de Ácidos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .calculator {
+            background-color: #f8f9fa;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        h2 {
+            color: #3498db;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .result-values {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .result-highlight {
+            text-align: center;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 5px;
+            background-color: #e9f7fe;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .result-highlight.dissociated {
+            background-color: #e8f5e9;
+        }
+
+        .formula-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+        .formula {
+            margin: 5px 0;
+            font-family: monospace;
+        }
+
+        .info-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .result-values {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test de Calculadora de Ácidos</h1>
+        <p class="subtitle">Ecuación de Henderson-Hasselbalch: pH = pKa + log([A⁻]/[HA])</p>
+        
+        <div class="calculator">
+            <h2>Calcular Ácido Libre y Disociado</h2>
+            <p class="instructions">Seleccione un ácido, ingrese su concentración total y el pH para calcular el ácido libre (HA) y el ácido disociado (A⁻).</p>
+            
+            <form id="acidCalculator">
+                <div class="form-group">
+                    <label for="acidType">Seleccionar ácido (pKa fijo):</label>
+                    <select id="acidType" name="acidType" required>
+                        <option value="">-- Seleccionar ácido --</option>
+                        <option value="2.97">Salicílico (BHA) - pKa 2.97</option>
+                        <option value="3.13">Cítrico (AHA) - pKa 3.13</option>
+                        <option value="3.40">Málico (AHA) - pKa 3.40</option>
+                        <option value="3.41">Mandélico (AHA) - pKa 3.41</option>
+                        <option value="3.83">Glicólico (AHA) - pKa 3.83</option>
+                        <option value="3.86">Láctico (AHA) - pKa 3.86</option>
+                        <option value="4.55">Azelaico (Dicarboxílico) - pKa 4.55</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="totalConcentration">Concentración total del ácido (M):</label>
+                    <input type="number" id="totalConcentration" name="totalConcentration" step="0.0001" placeholder="Ej: 0.1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phValue">pH de la solución:</label>
+                    <input type="number" id="phValue" name="phValue" step="0.01" min="0" max="14" placeholder="Ej: 4.0" required>
+                </div>
+                
+                <button type="submit">Calcular</button>
+            </form>
+            
+            <div id="acidResult" class="result"></div>
+        </div>
+        
+        <div class="info-section">
+            <h3>Ácidos disponibles y sus valores de pKa</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ácido</th>
+                        <th>Tipo</th>
+                        <th>pKa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Salicílico</td><td>BHA</td><td>2.97</td></tr>
+                    <tr><td>Cítrico</td><td>AHA</td><td>3.13</td></tr>
+                    <tr><td>Málico</td><td>AHA</td><td>3.40</td></tr>
+                    <tr><td>Mandélico</td><td>AHA</td><td>3.41</td></tr>
+                    <tr><td>Glicólico</td><td>AHA</td><td>3.83</td></tr>
+                    <tr><td>Láctico</td><td>AHA</td><td>3.86</td></tr>
+                    <tr><td>Azelaico</td><td>Dicarboxílico</td><td>4.55</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="info-section">
+            <h3>Fórmulas utilizadas</h3>
+            <div class="formula-box">
+                <p><strong>Ecuación de Henderson-Hasselbalch:</strong></p>
+                <p class="formula">pH = pKa + log([A⁻]/[HA])</p>
+                
+                <p><strong>Despejando la proporción:</strong></p>
+                <p class="formula">[A⁻]/[HA] = 10^(pH - pKa)</p>
+                
+                <p><strong>Cálculo de concentraciones:</strong></p>
+                <p class="formula">[HA] = Concentración total / (1 + 10^(pH - pKa))</p>
+                <p class="formula">[A⁻] = Concentración total - [HA]</p>
+                
+                <p><strong>Porcentaje de disociación:</strong></p>
+                <p class="formula">% disociado = ([A⁻] / Concentración total) × 100</p>
+                <p class="formula">% libre = ([HA] / Concentración total) × 100</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para calcular ácido libre (HA) y ácido disociado (A⁻)
+        // Basado en la ecuación de Henderson-Hasselbalch
+        function calculateAcidDissociation(pka, totalConcentration, ph) {
+            if (totalConcentration <= 0) {
+                throw new Error("La concentración total debe ser mayor que cero");
+            }
+            
+            if (ph < 0 || ph > 14) {
+                throw new Error("El pH debe estar entre 0 y 14");
+            }
+            
+            // ratio = [A⁻]/[HA] = 10^(pH - pKa)
+            const ratio = Math.pow(10, ph - pka);
+            
+            // [HA] = Ct / (1 + ratio)
+            const ha = totalConcentration / (1 + ratio);
+            
+            // [A⁻] = Ct - [HA]
+            const aMinus = totalConcentration - ha;
+            
+            // Porcentajes
+            const percentDissociated = (aMinus / totalConcentration) * 100;
+            const percentFree = (ha / totalConcentration) * 100;
+            
+            return {
+                pka: pka,
+                totalConcentration: totalConcentration,
+                ph: ph,
+                ratio: ratio,
+                ha: ha,           // Ácido libre (no disociado)
+                aMinus: aMinus,  // Ácido disociado (forma conjugada)
+                percentDissociated: percentDissociated,
+                percentFree: percentFree
+            };
+        }
+
+        // Función auxiliar para obtener el nombre del ácido
+        function getAcidName(pka) {
+            const acids = {
+                '2.97': 'Salicílico',
+                '3.13': 'Cítrico',
+                '3.40': 'Málico',
+                '3.41': 'Mandélico',
+                '3.83': 'Glicólico',
+                '3.86': 'Láctico',
+                '4.55': 'Azelaico'
+            };
+            return acids[pka.toString()] || 'Desconocido';
+        }
+
+        // Manejo del formulario de cálculo de ácido
+        document.getElementById('acidCalculator').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const acidType = document.getElementById('acidType').value;
+            const totalConcentration = parseFloat(document.getElementById('totalConcentration').value);
+            const phValue = parseFloat(document.getElementById('phValue').value);
+            const resultDiv = document.getElementById('acidResult');
+            
+            // Validar que se haya seleccionado un ácido
+            if (acidType === '') {
+                resultDiv.innerHTML = '<p><strong>Error:</strong> Por favor, seleccione un ácido de la lista</p>';
+                resultDiv.className = 'result error show';
+                return;
+            }
+            
+            const pka = parseFloat(acidType);
+            
+            // Validar los valores ingresados
+            if (isNaN(pka) || isNaN(totalConcentration) || isNaN(phValue)) {
+                resultDiv.innerHTML = '<p><strong>Error:</strong> Por favor, ingrese todos los valores numéricos</p>';
+                resultDiv.className = 'result error show';
+                return;
+            }
+            
+            if (totalConcentration <= 0) {
+                resultDiv.innerHTML = '<p><strong>Error:</strong> La concentración debe ser mayor que cero</p>';
+                resultDiv.className = 'result error show';
+                return;
+            }
+            
+            if (phValue < 0 || phValue > 14) {
+                resultDiv.innerHTML = '<p><strong>Error:</strong> El pH debe estar entre 0 y 14</p>';
+                resultDiv.className = 'result error show';
+                return;
+            }
+            
+            try {
+                const result = calculateAcidDissociation(pka, totalConcentration, phValue);
+                
+                resultDiv.innerHTML = `
+                    <div class="result-summary">
+                        <p><strong>Ácido:</strong> ${getAcidName(pka)} | <strong>pKa:</strong> ${result.pka} | <strong>pH:</strong> ${result.ph.toFixed(2)}</p>
+                        <p><strong>Concentración total:</strong> ${result.totalConcentration.toFixed(4)} M</p>
+                    </div>
+                    <hr>
+                    <div class="result-values">
+                        <p class="result-highlight dissociated">
+                            <strong>✓ ÁCIDO DISOCIADO [A⁻]:</strong><br>
+                            ${result.aMinus.toFixed(4)} M<br>
+                            <small>(${result.percentDissociated.toFixed(2)}%)</small>
+                        </p>
+                        <p class="result-highlight">
+                            <strong>Ácido libre [HA]:</strong><br>
+                            ${result.ha.toFixed(4)} M<br>
+                            <small>(${result.percentFree.toFixed(2)}%)</small>
+                        </p>
+                    </div>
+                    <hr>
+                    <div class="formula-box">
+                        <p class="formula"><strong>Cálculo:</strong></p>
+                        <p class="formula">Proporción = 10^(${result.ph.toFixed(2)} - ${result.pka}) = ${result.ratio.toFixed(4)}</p>
+                        <p class="formula"><strong>[A⁻] =</strong> ${result.totalConcentration.toFixed(4)} × ${result.ratio.toFixed(4)}/(1+${result.ratio.toFixed(4)}) = <strong>${result.aMinus.toFixed(4)} M</strong></p>
+                        <p class="formula"><strong>[HA] =</strong> ${result.totalConcentration.toFixed(4)} × 1/(1+${result.ratio.toFixed(4)}) = ${result.ha.toFixed(4)} M</p>
+                    </div>
+                `;
+                resultDiv.className = 'result success show';
+            } catch (error) {
+                resultDiv.innerHTML = `<p><strong>Error:</strong> ${error.message}</p>`;
+                resultDiv.className = 'result error show';
+            }
+        });
+
+        // Inicializar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Calculadora de ácidos cargada');
+        });
+    </script>
+</body>
+</html>
